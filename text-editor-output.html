@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花光10兆 - 终极挑战</title>
+    <style>
+        /* --- 基础样式 --- */
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #121212; /* 深色背景 */
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ffd700; /* 金色标题 */
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        /* --- 余额显示区域 --- */
+        .balance-container {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            border: 1px solid #333;
+        }
+
+        .balance-text {
+            font-size: 1.8rem;
+            color: #00ff00; /* 绿色金额 */
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        /* --- 进度条 --- */
+        .progress-bg {
+            background: #333;
+            height: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #ffd700, #ff4500);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* --- 商品列表网格 --- */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        /* --- 单个商品卡片 --- */
+        .item-card {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #333;
+            transition: transform 0.2s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+        }
+
+        .item-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* --- 购买控制区 --- */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn-sell {
+            background-color: #d32f2f;
+            color: white;
+        }
+        .btn-sell:disabled { background-color: #555; cursor: not-allowed; }
+
+        .btn-buy {
+            background-color: #388e3c;
+            color: white;
+        }
+        .btn-buy:disabled { background-color: #555; cursor: not-allowed; }
+
+        .item-count {
+            font-size: 1.2rem;
+            width: 40px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>花光 10 兆</h1>
+
+    <!-- 顶部余额栏 -->
+    <div class="balance-container">
+        <div>当前余额</div>
+        <div class="balance-text" id="balanceDisplay">10,000,000,000,000 元</div>
+        <div class="progress-bg">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- 商品列表容器 -->
+    <div class="items-grid" id="itemsContainer">
+        <!-- JavaScript 会自动在这里生成商品 -->
+    </div>
+
+    <script>
+        // --- 游戏数据配置 ---
+        const TOTAL_MONEY = 10000000000000; // 10兆
+        let currentMoney = TOTAL_MONEY;
+
+        // 商品列表：你可以随意修改价格和名字
+        const items = [
+            { id: 1, name: "QBZ-191 突击步枪", price: 50000, icon: "🔫", count: 0 },
+            { id: 2, name: "M82 反器材步枪", price: 250000, icon: "🎯", count: 0 },
+            { id: 3, name: "私人小岛", price: 10000000, icon: "🏝️", count: 0 },
+            { id: 4, name: "装甲车", price: 8000000, icon: "🚙", count: 0 },
+            { id: 5, name: "步兵战车", price: 12000000, icon: "🛡️", count: 0 },
+            { id: 6, name: "主战坦克", price: 20000000, icon: "tank", count: 0 }, // 使用文字代替图标如果emoji不显示
+            { id: 7, name: "战斗机 (J-20)", price: 150000000, icon: "✈️", count: 0 },
+            { id: 8, name: "核动力航母", price: 8000000000, icon: "🚢", count: 0 },
+            { id: 9, name: "战略核潜艇", price: 5000000000, icon: "🌊", count: 0 },
+            { id: 10, name: "私人空间站", price: 200000000000, icon: "🛰️", count: 0 },
+            { id: 11, name: "可控核聚变电站", price: 80000000000, icon: "⚡", count: 0 },
+            { id: 12, name: "月球基地", price: 500000000000, icon: "🌑", count: 0 },
+            { id: 13, name: "火星殖民计划", price: 1000000000000, icon: "🚀", count: 0 },
+            { id: 14, name: "全球卫星网络", price: 300000000000, icon: "📡", count: 0 },
+            { id: 15, name: "AI 超级计算机集群", price: 150000000000, icon: "🧠", count: 0 },
+            { id: 16, name: "量子对撞机", price: 800000000000, icon: "⚛️", count: 0 }
+        ];
+
+        // --- 核心功能函数 ---
+
+        // 格式化数字（加逗号）
+        function formatMoney(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        // 更新界面显示
+        function updateUI() {
+            // 更新余额文字
+            document.getElementById('balanceDisplay').innerText = formatMoney(currentMoney) + " 元";
+            
+            // 更新进度条
+            const spent = TOTAL_MONEY - currentMoney;
+            const percentage = (spent / TOTAL_MONEY) * 100;
+            document.getElementById('progressBar').style.width = percentage + "%";
+
+            // 更新每个商品的按钮状态
+            items.forEach(item => {
+                const sellBtn = document.getElementById(`sell-${item.id}`);
+                const buyBtn = document.getElementById(`buy-${item.id}`);
+                const countSpan = document.getElementById(`count-${item.id}`);
+
+                if(sellBtn && buyBtn && countSpan) {
+                    countSpan.innerText = item.count;
+                    // 如果数量为0，不能卖
+                    sellBtn.disabled = item.count <= 0;
+                    // 如果钱不够，不能买
+                    buyBtn.disabled = currentMoney < item.price;
+                }
+            });
+
+            // 检查是否花光
+            if (currentMoney === 0) {
+                alert("恭喜你！你真的花光了10兆！你是宇宙首富！");
+            }
+        }
+
+        // 渲染商品列表（初始化时执行一次）
+        function renderItems() {
+            const container = document.getElementById('itemsContainer');
+            container.innerHTML = ""; // 清空
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                
+                // 处理图标，如果是文字则用文字，否则用emoji
+                const iconDisplay = item.icon.length > 2 ? `<span style="font-size:1rem; border:1px solid #555; padding:2px 5px; border-radius:4px;">${item.icon}</span>` : item.icon;
+
+                card.innerHTML = `
+                    <div class="item-icon">${iconDisplay}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">单价: ${formatMoney(item.price)} 元</div>
+                    <div class="controls">
+                        <button class="btn-sell" id="sell-${item.id}" onclick="changeCount(${item.id}, -1)">卖出</button>
+                        <span class="item-count" id="count-${item.id}">0</span>
+                        <button class="btn-buy" id="buy-${item.id}" onclick="changeCount(${item.id}, 1)">买入</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 买卖逻辑
+        function changeCount(id, change) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            if (change === 1) { // 买入
+                if (currentMoney >= item.price) {
+                    currentMoney -= item.price;
+                    item.count++;
+                }
+            } else { // 卖出
+                if (item.count > 0) {
+                    currentMoney += item.price;
+                    item.count--;
+                }
+            }
+            updateUI();
+        }
+
+        // --- 启动程序 ---
+        renderItems(); // 先生成商品
+        updateUI();    // 再刷新一次状态
+
+    </script>
+</body>
+</html>
